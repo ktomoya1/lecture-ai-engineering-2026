@@ -4,20 +4,68 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：`Plan: 36 to add, 0 to change, 0 to destroy.`
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "yr8KS91rKOG5qhpSU52R/WVXcLel5qjRTdAml51NOro="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：`Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
+- STEP 4 の `cloudfront_distribution_id`：`E3396TY5Z3JE84`
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：`HTTP/2 401`（本文は `{"message":"Unauthorized"}`）
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-07T04:49:01.108000+00:00 2026/12/07/[$LATEST]ce001bfd81de4df08a3ea475818adb47 Using model: us.amazon.nova-lite-v1:0
+2026-12-07T04:49:03.929000+00:00 2026/12/07/[$LATEST]ce001bfd81de4df08a3ea475818adb47 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！Bedrock LLM チャットボットはさまざまなことができるので、以下にいくつか例を挙げてみます。\n\n1. **情報提供**  \n   一般的な知識、ニュース、天気予報、スポーツ結果など、幅広いトピックについて最新の情報を提供します。\n\n2. **対話**  \n   日常的な会話から、特定の話題についての詳細な議論まで、自然な会話をすることができます。\n\n3. **言語翻訳**  \n   複数の言語間での翻訳が可能で、英語、日本語、スペイン語、フランス語など多数の言語をサポートしています。\n\n4. **文書作成**  \n   レジュメ、メール、ブログ記事、マーケティングコンテンツなどの作成を支援します。\n\n5. **学習と教育**  \n   特定の科目やトピックについて質問に答え、学習を支援します。例えば、数学の問題を解説したり、歴史の事実を提供したりします。\n\n6. **技術サポート**  \n   ソフトウェアやハードウェアのトラブルシューティング、プログラミングの質問への回答など、技術的なサポートを提供します。\n\n7. **エンターテイメント**  \n   ジョーク、トリビア、映画や本のレコメンデーションなど、楽しい情報を提供します。\n\n8. **カスタマイズされたアドバイス**  \n   特定のニーズに合わせたアドバイスを提供します。例えば、フィットネスプラン、料理レシピ、旅行プランなどです。\n\n9. **言語学習**  \n   言語学習のサポートを行い、単語の意味、文法の説明、練習問題を提供します。\n\n10. **クリエイティブな作業**  \n    ストーリーの作成、アイデアの生成、詩や歌の作成など、創造的なプロジェクトの支援が可能です。\n\nこれらの機能は、チャットボットの設定や具体的な用途によって異なりますが、基本的な機能としてはこのようなことが挙げられます。どういったサポートが必要なのでしょうか？具体的な質問やリクエストがあれば、それについてもお手伝いできるかもしれません！"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 18, "outputTokens": 458, "totalTokens": 476, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-07T04:49:03.948000+00:00 2026/12/07/[$LATEST]ce001bfd81de4df08a3ea475818adb47 REPORT RequestId: 145602e6-15c2-4c99-8a03-18c9ea48d921	Duration: 4655.01 ms	Billed Duration: 5011 ms	Memory Size: 128 MB	Max Memory Used: 90 MB	Init Duration: 355.60 ms
 ```
 
 - 気づき・疑問：
