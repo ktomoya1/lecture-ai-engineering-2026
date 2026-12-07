@@ -74,10 +74,31 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
+- どこまで進んだか：基礎
+- やったこと：演習の STEP 1〜5 でアプリをデプロイし、ログイン・質問・ログイン前の 401・Lambda のログを確かめた。そのうえで、動作・公開範囲・構成・月額試算を下に記録した。演習は Codespaces ではなく手元の PC（Terraform 1.17.2、AWS CLI v2）で行った
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+  - 動作（STEP 5 の Lambda のログから）：時刻 2026-12-07T04:49:03Z（日本時間 13:49）、モデル `us.amazon.nova-lite-v1:0`、トークン数 入力 18・出力 458・合計 476、実行時間 Duration 4655.01 ms（Billed Duration 5011 ms、Init Duration 355.60 ms、Max Memory Used 90 MB / 128 MB）
+  - 公開範囲：
+    - 画面の URL：URL を知っていれば誰でも開け、ログイン画面までは表示される（ログインせずに `curl` で 200）。ログインの処理は Cognito に送られるが、ユーザーは `allowed_emails` のアドレスしかいないので、それ以外の人はログイン画面で止まる
+    - サインアップ：Cognito が `allow_admin_create_user_only = true` で、管理者が作ったユーザーだけ。画面に Create Account のタブはなく、誰も自分では登録できない
+    - API：ログインしないとトークンが発行されないので、API Gateway が 401 で断る（STEP 5 の `curl`）。Lambda・Bedrock まで届かないので、LLM を使えない
+  - 構成（`terraform state list` の36個を、problem.md の「演習で作るアプリ」の表の役割に対応させた）：
+    - 画面の配信（CloudFront）：`aws_cloudfront_distribution.website`、`aws_cloudfront_origin_access_control.website`
+    - 画面ファイルの保存（S3）：`aws_s3_bucket.website`、`aws_s3_bucket_cors_configuration.website`、`aws_s3_bucket_policy.website`、`aws_s3_bucket_public_access_block.website`、`aws_s3_object.config_js`、`aws_s3_object.frontend["assets/index-CcxwEGk7.css"]`、`aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]`、`aws_s3_object.index_html`
+    - 利用者の認証（Cognito）：`aws_cognito_user.allowed[0]`、`aws_cognito_user_pool.chatbot`、`aws_cognito_user_pool_client.chatbot`
+    - API の入口（API Gateway）：`aws_api_gateway_rest_api.chatbot` ほか `aws_api_gateway_*` の17個
+    - アプリの処理（Lambda）：`aws_lambda_function.chat`、`aws_lambda_permission.api_gateway`、`aws_iam_role.chat_lambda`、`aws_iam_role_policy_attachment.chat_lambda_basic`
+    - 回答の生成（Bedrock）：`aws_iam_role_policy.chat_lambda_bedrock`（Bedrock 自体はリソースとして作らず、Lambda に呼び出す権限を与える）
+    - ログ（CloudWatch Logs）：`aws_cloudwatch_log_group.chat_lambda`
+  - 月額試算（推論＝Bedrock の分だけ。無料利用枠を引く前）：約 $2.22／月
+    - 質問数：利用者 100 人 × 1 日 10 回 × 20 日 = 20,000 回／月（problem.md の例の値。ChatGPT 全体の平均は 1 人 1 日約 5 回なので、多めの見積もり）
+    - トークン数：STEP 5 のログの `usage`（入力 18、出力 458）を 1 回分とした
+    - 単価：`us.amazon.nova-lite-v1:0`（Nova Lite）、Bedrock の料金ページの Geo Cross-region inference の Standard Tier で、入力 $0.06・出力 $0.24（100 万トークンあたり）
+    - 計算：20,000 ×（18 × $0.06 ＋ 458 × $0.24）÷ 1,000,000 = 20,000 × $0.000111 = $2.22（入力 $0.0216、出力 $2.1984）
+    - 前提の注意：会話を続けると、それまでの会話も入力に入るので、入力トークンは増える。出力が金額のほとんど（約 99%）を占めるので、回答の長さ（`maxTokens`）が月額を大きく左右する。Lambda・API Gateway・CloudFront・S3・CloudWatch Logs の料金は含めていない
 - AI ツールを使った箇所と、自分で確かめた範囲：
+  - AI（Claude Code）が実行した：ツールの導入、SSO の設定とプロファイル作成、state 用バケットの作成、画面のビルド、`terraform.tfvars` の作成、init・validate・plan、plan の要点の確認、仮パスワードの再送、Bedrock の単価の確認と月額の計算、answer.md への貼り付け
+  - 自分で行い確かめた：SSO の許可、`terraform apply`、`terraform output`・`curl`・`aws logs tail`・`terraform state list` の実行、画面でのログインと質問、構成の対応づけ、ログからの動作の値の読み取り、公開範囲の判断、質問数の仮定
 - 気づき・疑問：
 
 ### 実装 の記録
