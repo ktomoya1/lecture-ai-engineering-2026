@@ -75,7 +75,7 @@
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
 - どこまで進んだか：基礎
-- やったこと：演習のSTEP 1〜5でアプリをデプロイし、ログイン・質問・ログイン前の401・Lambdaのログを確かめた。そのうえで、動作・公開範囲・構成・月額試算を下に記録した。演習はCodespacesではなく手元のPC（Terraform 1.17.2、AWS CLI v2）で行った
+- やったこと：演習のSTEP 1〜5でアプリをデプロイし、ログイン・質問・ログイン前の401・Lambdaのログを確かめた。そのうえで、動作・公開範囲・構成・月額試算を下に記録した。演習はCodespacesではなくローカル（Terraform 1.17.2、AWS CLI v2）で行った
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
   - 動作（STEP 5のLambdaのログから）：時刻2026-12-07T04:49:03Z（日本時間13:49）、モデル`us.amazon.nova-lite-v1:0`、トークン数は入力18・出力458・合計476、実行時間Duration 4655.01 ms（Billed Duration 5011 ms、Init Duration 355.60 ms、Max Memory Used 90 MB / 128 MB）
   - 公開範囲：
@@ -143,6 +143,6 @@
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済（2026-12-07）。AWS CLIで、S3・CloudFront・Lambda・API Gateway・Cognito・CloudWatch Logs・IAMロールにsimplechatのリソースが残っていないことを確かめた
+- `terraform destroy` の最後の行：`Destroy complete! Resources: 36 destroyed.`
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：`バケット simplechat-tfstate-<ACCOUNT_ID>-us-east-1 を削除しました。`
